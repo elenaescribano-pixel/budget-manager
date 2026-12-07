@@ -47,14 +47,21 @@ def show_list(transactions):
 
 
 def show_report(transactions):
-    print(f"Income:   {services.total_income(transactions):>9.2f} EUR")
-    print(f"Expenses: {services.total_expenses(transactions):>9.2f} EUR")
-    print(f"Balance:  {services.balance(transactions):>9.2f} EUR")
-    by_category = services.expenses_by_category(transactions)
-    if by_category:
-        print("Expenses by category:")
-        for category, amount in by_category.items():
-            print(f"  {category:<10} {amount:>9.2f}")
+    if not transactions:
+        print("No transactions yet.")
+    # Un bloque por moneda: nunca se suman EUR y USD.
+    # {...} es un set: cada moneda aparece una sola vez; sorted la ordena.
+    for currency in sorted({t.currency for t in transactions}):
+        same_currency = [t for t in transactions if t.currency == currency]
+        print(f"== {currency} ==")
+        print(f"Income:   {services.total_income(same_currency):>9.2f} {currency}")
+        print(f"Expenses: {services.total_expenses(same_currency):>9.2f} {currency}")
+        print(f"Balance:  {services.balance(same_currency):>9.2f} {currency}")
+        by_category = services.expenses_by_category(same_currency)
+        if by_category:
+            print("Expenses by category:")
+            for category, amount in by_category.items():
+                print(f"  {category:<10} {amount:>9.2f}")
 
 
 def main():

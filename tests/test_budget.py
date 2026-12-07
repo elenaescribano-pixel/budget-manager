@@ -5,6 +5,7 @@
 from pathlib import Path
 
 from budget_manager import services, storage
+from budget_manager.models import Transaction
 
 PROJECT = Path(__file__).parent.parent
 SAMPLE = PROJECT / "data" / "sample_transactions.csv"
@@ -55,6 +56,40 @@ def test_unknown_category_is_rejected():
         assert "category must be one of" in str(error)
 
 
+def test_infinite_amount_is_rejected():
+    try:
+        services.add_transaction([], "2026-09-01", "expense", "food", "inf")
+        assert False, "amount 'inf' should be rejected"
+    except ValueError as error:
+        assert str(error) == "amount must be a finite number (got 'inf')"
+
+
+def test_nan_amount_is_rejected():
+    try:
+        services.add_transaction([], "2026-09-01", "expense", "food", "nan")
+        assert False, "amount 'nan' should be rejected"
+    except ValueError as error:
+        assert str(error) == "amount must be a finite number (got 'nan')"
+
+
+def test_bad_id_format_is_rejected():
+    try:
+        Transaction("abc", "2026-09-01", "expense", "food", "10", "EUR")
+        assert False, "id 'abc' should be rejected"
+    except ValueError as error:
+        assert str(error) == "id must be 'T' followed by 3 digits, e.g. T001 (got 'abc')"
+
+
+def test_usd_is_accepted_and_kept_separate():
+    transactions = []
+    services.add_transaction(transactions, "2026-09-01", "income", "salary", "1000", "EUR")
+    services.add_transaction(transactions, "2026-09-02", "income", "salary", "500", "USD")
+    eur = [t for t in transactions if t.currency == "EUR"]
+    usd = [t for t in transactions if t.currency == "USD"]
+    assert services.total_income(eur) == 1000.0
+    assert services.total_income(usd) == 500.0
+
+
 def test_failed_add_does_not_change_the_list():
     transactions = []
     try:
@@ -94,8 +129,12 @@ if __name__ == "__main__":
     test_zero_amount_is_rejected()
     test_unknown_kind_is_rejected()
     test_unknown_category_is_rejected()
+    test_infinite_amount_is_rejected()
+    test_nan_amount_is_rejected()
+    test_bad_id_format_is_rejected()
+    test_usd_is_accepted_and_kept_separate()
     test_failed_add_does_not_change_the_list()
     test_save_and_load_round_trip()
     test_missing_file_gives_empty_list()
     test_sample_file_reports_bad_rows()
-    print("All 9 tests passed")
+    print("All 13 tests passed")

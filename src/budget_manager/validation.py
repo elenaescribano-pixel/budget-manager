@@ -7,17 +7,22 @@
 # Cada función recibe el valor tal cual llega (normalmente texto),
 # lo comprueba y devuelve el valor limpio. Nunca corrige en silencio.
 
+import math
 from datetime import date
 
 ALLOWED_KINDS = ["expense", "income"]
 ALLOWED_CATEGORIES = ["food", "transport", "housing", "leisure", "health", "salary", "other"]
-ALLOWED_CURRENCIES = ["EUR"]  # Release 1: solo una moneda, para que el saldo tenga sentido
+# Release 2: dos monedas. Los totales se calculan SIEMPRE por separado para cada una.
+ALLOWED_CURRENCIES = ["EUR", "USD"]
 
 
 def validate_id(value, existing_ids):
+    # Formato: "T" + 3 dígitos, ej. "T001". services.next_id depende de este formato.
     text = str(value).strip()
     if text == "":
         raise ValueError("id must not be empty")
+    if not (text.startswith("T") and len(text) == 4 and text[1:].isdigit()):
+        raise ValueError(f"id must be 'T' followed by 3 digits, e.g. T001 (got '{text}')")
     if text in existing_ids:
         raise ValueError(f"id must be unique ('{text}' is repeated)")
     return text
@@ -53,6 +58,10 @@ def validate_amount(value):
         amount = float(value)
     except (TypeError, ValueError):
         raise ValueError(f"amount must be a number (got '{value}')")
+    # "inf" y "nan" se convierten a float sin error, pero no son importes reales.
+    # Va ANTES de "<= 0": inf es mayor que 0 y nan da False en cualquier comparación.
+    if not math.isfinite(amount):
+        raise ValueError(f"amount must be a finite number (got '{value}')")
     if amount <= 0:
         raise ValueError(f"amount must be > 0 (got {amount})")
     return amount
