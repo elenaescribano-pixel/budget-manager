@@ -5,3 +5,4 @@ __pycache__/
 data/transactions.csv
 tests/roundtrip_test.csv
 *.tmp
+tests/tmp/
