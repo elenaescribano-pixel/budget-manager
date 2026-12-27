@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Personal Budget Manager banner" width="100%" />
+</p>
+
+![built with: Python and pandas](https://img.shields.io/badge/built%20with-Python%20and%20pandas-F97316?style=flat&labelColor=FFF3E6&color=F97316)
+
 # Personal Budget Manager
 
 Command-line app to record personal income and expenses (**Release 1**) and to analyse them
@@ -20,7 +26,7 @@ All commands below are run from the `budget-manager` folder with the virtual env
 activated. `PYTHONPATH=src` tells Python where the `budget_manager` package is
 (Windows PowerShell: `$env:PYTHONPATH="src"`, then `python -m budget_manager.cli ...`).
 
-## Release 2 — analysis with pandas
+## Release 2: analysis with pandas
 
 ### Analyse a file
 
@@ -170,7 +176,7 @@ are never guessed: if they are wrong, the row is reported as invalid.
 USD), so they show how the tool works rather than real spending habits. EUR and USD cannot be
 compared or combined because no exchange rate is used.
 
-## Release 1 — record transactions
+## Release 1: record transactions
 
 ```bash
 PYTHONPATH=src python -m budget_manager.cli add expense food 18.50
